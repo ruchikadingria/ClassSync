@@ -1,34 +1,53 @@
 
 import Course from "../models/Course.js";
+import cloudinary from "../config/cloudinary.js";
 
 export const addCourse = async (req, res) => {
     try {
-        const { name, level, description, image } = req.body;
+        const { name, level, description } = req.body;
 
-        if (!name || !level || !description || !image) {
+        if (!name || !level || !description || !req.file) {
             return res.status(400).json({
                 success: false,
-                message: "All fields are required"
+                message: "Please provide all course details and an image."
             });
         }
 
+        const imageUrl = await new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+                {
+                    folder: "classsync/courses",
+                    resource_type: "image"
+                },
+                (error, result) => {
+                    if (error) {
+                        reject(error);
+                    } else {
+                        resolve(result.secure_url);
+                    }
+                }
+            );
+
+            uploadStream.end(req.file.buffer);
+        });
+
         const course = await Course.create({
-            name: name.trim(),
+            name,
             level,
-            description: description.trim(),
-            image
+            description,
+            image: imageUrl
         });
 
         res.status(201).json({
             success: true,
-            message: "Course added successfully",
+            message: "Course added successfully.",
             course
         });
 
     } catch (error) {
         res.status(500).json({
             success: false,
-            message: "Failed to add course",
+            message: "Failed to add course.",
             error: error.message
         });
     }
@@ -36,21 +55,16 @@ export const addCourse = async (req, res) => {
 
 export const getCourses = async (req, res) => {
     try {
-        const courses = await Course.find().sort({
-            createdAt: -1
-        });
+        const courses = await Course.find().sort({ createdAt: -1 });
 
         res.status(200).json({
             success: true,
-            count: courses.length,
             courses
         });
-
     } catch (error) {
         res.status(500).json({
             success: false,
-            message: "Failed to fetch courses",
-            error: error.message
+            message: error.message
         });
     }
 };
@@ -62,7 +76,7 @@ export const getCourseById = async (req, res) => {
         if (!course) {
             return res.status(404).json({
                 success: false,
-                message: "Course not found"
+                message: "Course not found."
             });
         }
 
@@ -70,12 +84,10 @@ export const getCourseById = async (req, res) => {
             success: true,
             course
         });
-
     } catch (error) {
         res.status(500).json({
             success: false,
-            message: "Failed to fetch course",
-            error: error.message
+            message: error.message
         });
     }
 };

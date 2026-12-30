@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const courseSchema = new mongoose.Schema(
@@ -13,6 +14,10 @@ const courseSchema = new mongoose.Schema(
             enum: ["Beginner", "Intermediate", "Advanced"]
         },
         description: {
+            type: String,
+            required: true
+        },
+        image: {
             type: String,
             required: true
         }

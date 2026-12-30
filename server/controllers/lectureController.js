@@ -78,7 +78,7 @@ export const addLecture = async (req, res) => {
 export const getAllLectures = async (req, res) => {
     try {
         const lectures = await Lecture.find()
-            .populate("courseId", "name level")
+            .populate("courseId", "name level image")
             .populate("instructorId", "name email")
             .sort({ date: 1 });
 
