@@ -2,6 +2,10 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
+import authRoutes from "./routes/authRoutes.js";
+import instructorRoutes from "./routes/instructorRoutes.js";
+import courseRoutes from "./routes/courseRoutes.js";
+import lectureRoutes from "./routes/lectureRoutes.js";
 
 dotenv.config();
 
@@ -13,6 +17,11 @@ app.use(express.json());
 app.get("/", (req, res) => {
     res.send("Welcome");
 });
+
+app.use("/api/auth", authRoutes);
+app.use("/api/instructors", instructorRoutes);
+app.use("/api/courses", courseRoutes);
+app.use("/api/lectures", lectureRoutes);
 
 const PORT = process.env.PORT || 5000;
 
