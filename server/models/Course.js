@@ -7,26 +7,17 @@ const courseSchema = new mongoose.Schema(
             required: true,
             trim: true
         },
-
         level: {
             type: String,
             required: true,
             enum: ["Beginner", "Intermediate", "Advanced"]
         },
-
         description: {
-            type: String,
-            required: true
-        },
-
-        image: {
             type: String,
             required: true
         }
     },
-    {
-        timestamps: true
-    }
+    { timestamps: true }
 );
 
 const Course = mongoose.model("Course", courseSchema);
